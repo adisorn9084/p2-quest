@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผจญภัยเกาะความรู้ ป.2</title>
+<meta name="theme-color" content="#0f4c81">
+<meta name="description" content="เกมตอบคำถาม ป.2 ห้าวิชา: คณิต ไทย สังคม อังกฤษ วิทยาศาสตร์ — 3 ระดับ 750 ข้อ เล่นออฟไลน์ได้">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="เกาะความรู้">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: เกมผจญภัยสดใสสำหรับเด็ก ป.2 อ่านง่าย ปุ่มใหญ่
+   IDEA: แผนที่สมบัติของหมู่เกาะ 5 เกาะ แต่ละวิชาคือเกาะหนึ่ง แต่ละด่านคือก้อนหินข้ามน้ำ
+   PICTURE: ทะเลกับเกาะ 5 เกาะวาดด้วย SVG ชายหาด ต้นปาล์ม และธงสีของแต่ละวิชา
+   COLOUR and TYPE: ทะเลน้ำเงินเข้ม ทรายสีครีมอุ่น สีเหลืองดาวเป็นสีเด่น ใช้ Sarabun 800/600/400
+   LAYOUT: หน้าแผนที่ → เลือกเกาะ → ด่าน → เล่น → สรุปผล อยู่ในจอเดียวกัน ปรับตามมือถือ */
+:root{color-scheme:light dark;--sea:#0f4c81;--deep:#0a2f55;--sand:#fff4dc;--ink:#1d2433;--star:#ffc531;--ok:#2fb45a;--bad:#e5484d;--card:#ffffff}
+:root[data-theme=dark]{--card:#fdf7ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#1c6fb3 0%,var(--sea) 45%,var(--deep) 100%);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(4vw,12px) 40px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;color:#fff;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;text-wrap:balance;flex:1 1 300px}
+.top h1 small{display:block;font-size:15px;font-weight:600;opacity:.85;margin-top:4px}
+.pill{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.pill.on{background:var(--star);color:#3a2a00}
+.starbig{color:var(--star)}
+</style>
+<div class="wrap">
+<header class="top">
+  <h1 id="title">ผจญภัยเกาะความรู้ ป.2<small>ตอบคำถามให้ถูก เก็บดาวให้ครบทุกเกาะ</small></h1>
+  <span class="pill"><span class="starbig">★</span> <span id="totalStars">0</span> / 225</span>
+  <button class="pill on" id="tSound" aria-pressed="true">เสียง: เปิด</button>
+  <button class="pill on" id="tTimer" aria-pressed="true">จับเวลา: เปิด</button>
+</header>
+
+<style>
+.map{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.map svg{display:block;width:100%;height:auto}
+.isl{cursor:pointer}
+.isl:hover .land,.isl:focus .land{filter:brightness(1.08)}
+.isl:focus{outline:none}
+.isl:focus-visible .ring{stroke:var(--star);stroke-width:5}
+.hint{color:#dbe9ff;text-align:center;margin:10px 0 0;font-size:15px}
+</style>
+<section id="home">
+  <div class="map"><svg id="mapSvg" viewBox="0 0 900 520" role="group" aria-label="แผนที่หมู่เกาะ 5 วิชา"></svg></div>
+  <p class="hint">แตะที่เกาะเพื่อเลือกวิชา · ทุกเกาะมี 3 ระดับ ระดับละ 5 ด่าน ด่านละ 10 ข้อ</p>
+</section>
+
+<style>
+.panel{background:var(--sand);border-radius:22px;padding:clamp(16px,3vw,28px);margin-top:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1;flex:1}
+.back{background:#fff;border-radius:14px;padding:8px 16px;min-height:44px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.tab{flex:1 1 140px;border-radius:14px;padding:10px;min-height:48px;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tab.on{color:#fff}
+.tab small{display:block;font-weight:600;font-size:13px;opacity:.85}
+.stones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end;padding:10px 0 4px}
+.stone{border-radius:50% 50% 46% 46%/60% 60% 40% 40%;aspect-ratio:1/.9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(20px,4vw,30px);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.15);transition:transform .15s}
+.stone:nth-child(even){transform:translateY(-18px)}
+.stone:hover:not(:disabled){transform:translateY(-4px) scale(1.04)}
+.stone:nth-child(even):hover:not(:disabled){transform:translateY(-22px) scale(1.04)}
+.stone:disabled{background:#b9b2a3!important;cursor:not-allowed}
+.stone .st{font-size:clamp(12px,2.4vw,17px);letter-spacing:1px;color:var(--star);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.stone .lk{font-size:13px;font-weight:600}
+.note{font-size:14px;color:#6a5f48;margin:12px 0 0}
+@media(max-width:600px){.stones{grid-template-columns:repeat(3,minmax(0,1fr))}.stone:nth-child(even){transform:none}.stone:nth-child(even):hover:not(:disabled){transform:scale(1.04)}}
+</style>
+<section id="island" class="panel hide">
+  <div class="ph"><h2 id="islName"></h2><button class="back" data-go="home">← แผนที่</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="stones" id="stones"></div>
+  <p class="note">ตอบถูกอย่างน้อย 6 ข้อ เพื่อผ่านด่านและเปิดด่านต่อไป · ถูก 8 ข้อได้ ★★ · ถูกครบ 10 ข้อได้ ★★★</p>
+</section>
+
+<style>
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff;margin-top:12px}
+.hearts{font-size:24px;letter-spacing:2px;color:#ff6b7a}
+.hearts .gone{color:rgba(255,255,255,.25)}
+.score{margin-left:auto;font-weight:800;font-size:22px}
+.combo{background:var(--star);color:#3a2a00;border-radius:999px;padding:2px 12px;font-weight:800;font-size:15px}
+.dots{display:flex;gap:5px;width:100%;margin-top:6px}
+.dots i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:#fff}
+.timer{height:10px;border-radius:5px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}
+.timer b{display:block;height:100%;background:linear-gradient(90deg,#ffd75e,#ff9f1c);width:100%;transition:width .25s linear}
+.qcard{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,26px);margin-top:12px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.qtag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
+.qn{font-size:14px;color:#6b7280;margin-left:6px}
+.passage{background:#f3f6fb;border-left:5px solid;border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:16px}
+.qtext{font-size:clamp(20px,3.6vw,26px);font-weight:800;line-height:1.35;margin:12px 0 4px;text-wrap:balance}
+.clock{display:flex;justify-content:center;margin:8px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid #e3e8f0;border-radius:16px;padding:12px 14px;min-height:64px;font-size:18px;font-weight:600;color:var(--ink);transition:transform .1s,border-color .15s,background .15s;box-shadow:0 4px 0 #d6dce6}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:#9db6dd}
+.opt b{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800}
+.opt.ok{background:#e4f8ea;border-color:var(--ok)}.opt.bad{background:#fde8e8;border-color:var(--bad);animation:shake .35s}
+.opt.dim{opacity:.35}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tool{background:#eef2f8;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700}
+.tool:disabled{opacity:.4;cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;font-weight:600}
+.fb.ok{background:#e4f8ea;color:#17602f}.fb.bad{background:#fde8e8;color:#8a1d20}
+.fb .nx{float:right;background:var(--ink);color:#fff;border-radius:12px;padding:8px 18px;min-height:44px;margin:-2px 0 0 10px;font-weight:800}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:44px;font-weight:800;color:var(--star);text-shadow:0 3px 0 #b77d00;pointer-events:none;animation:pop .8s forwards;z-index:9}
+@keyframes pop{from{opacity:1;transform:translate(-50%,-30%) scale(.6)}to{opacity:0;transform:translate(-50%,-140%) scale(1.2)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:56px}}
+</style>
+<section id="play" class="hide">
+  <div class="hud"><button class="back" id="quit">✕ ออก</button><span class="hearts" id="hearts"></span><span class="combo hide" id="combo"></span><span class="score" id="score">0</span>
+    <div class="dots" id="dots"></div></div>
+  <div class="timer" id="timerWrap"><b id="timerBar"></b></div>
+  <div class="qcard">
+    <span class="qtag" id="qtag"></span><span class="qn" id="qn"></span>
+    <div class="passage hide" id="passage"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="clock hide" id="clock"></div>
+    <div class="opts" id="opts"></div>
+    <div class="tools"><button class="tool" id="t5050">✂ ตัดเหลือ 2 ตัวเลือก (ใช้ได้ 1 ครั้ง)</button></div>
+    <div class="fb hide" id="fb"></div>
+  </div>
+</section>
+
+<style>
+.res{text-align:center}
+.res .big{font-size:clamp(44px,10vw,72px);letter-spacing:6px;color:var(--star);text-shadow:0 4px 0 #b77d00;line-height:1.1}
+.res .big .off{color:#d6cdb8;text-shadow:none}
+.res h2{font-size:clamp(26px,5vw,36px);margin:6px 0}
+.res p{margin:4px 0;font-size:18px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.act{border-radius:14px;padding:12px 22px;min-height:48px;font-weight:800;color:#fff;background:var(--ink)}
+.act.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.review{text-align:left;margin-top:18px;font-size:15px}
+.review li{margin:6px 0}
+</style>
+<section id="result" class="panel res hide"></section>
+</div>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8"></canvas>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA = null, cur = {s:0, l:0}, G = null;
+const store = (() => { try { return JSON.parse(localStorage.getItem('p2quest') || '{}'); } catch (e) { return {}; } })();
+const save = () => { try { localStorage.setItem('p2quest', JSON.stringify(store)); } catch (e) {} };
+store.stars = store.stars || {}; if (store.sound === undefined) store.sound = true; if (store.timer === undefined) store.timer = true;
+const stars = (s, l, k) => store.stars[`${s}-${l}-${k}`] || 0;
+const totalStars = () => Object.values(store.stars).reduce((a, b) => a + b, 0);
+const LV = ['พื้นฐาน', 'ปานกลาง', 'แข่งขัน'];
+
+/* ---------- sound ---------- */
+let ac = null;
+function tone(freqs, dur = .12, type = 'sine') {
+  if (!store.sound) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    freqs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * dur;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.6);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur * 1.7); });
+  } catch (e) {}
+}
+const sOk = () => tone([660, 880, 1175], .09, 'triangle'), sBad = () => tone([300, 220], .16, 'sawtooth'),
+      sWin = () => tone([523, 659, 784, 1046, 1318], .11, 'triangle'), sTap = () => tone([520], .05);
+
+/* ---------- confetti ---------- */
+const fx = $('fx'), cx = fx.getContext('2d'); let parts = [];
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  const cols = ['#ffc531', '#2fb45a', '#e5484d', '#3b82f6', '#f08a24', '#a855f7'];
+  parts = Array.from({length: 140}, () => ({x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4, r: Math.random() * 6 + 4, c: cols[Math.random() * 6 | 0], a: Math.random() * 6}));
+  requestAnimationFrame(step);
+}
+function step() {
+  cx.clearRect(0, 0, fx.width, fx.height);
+  parts.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+  parts = parts.filter(p => p.y < fx.height + 20);
+  if (parts.length) requestAnimationFrame(step); else cx.clearRect(0, 0, fx.width, fx.height);
+}
+
+/* ---------- screens ---------- */
+function show(id) { ['home', 'island', 'play', 'result'].forEach(x => $(x).classList.toggle('hide', x !== id)); scrollTo({top: 0}); }
+function syncToggles() {
+  $('tSound').textContent = 'เสียง: ' + (store.sound ? 'เปิด' : 'ปิด'); $('tSound').classList.toggle('on', store.sound); $('tSound').setAttribute('aria-pressed', store.sound);
+  $('tTimer').textContent = 'จับเวลา: ' + (store.timer ? 'เปิด' : 'ปิด'); $('tTimer').classList.toggle('on', store.timer); $('tTimer').setAttribute('aria-pressed', store.timer);
+  $('totalStars').textContent = totalStars();
+}
+
+const ICON = {
+  math: '<text y="8" font-size="30" font-weight="800" text-anchor="middle" fill="#fff">+−×</text>',
+  thai: '<text y="10" font-size="34" font-weight="800" text-anchor="middle" fill="#fff">กข</text>',
+  social: '<text y="10" font-size="34" text-anchor="middle" fill="#fff">⌂</text>',
+  eng: '<text y="10" font-size="32" font-weight="800" text-anchor="middle" fill="#fff">ABC</text>',
+  sci: '<text y="10" font-size="34" text-anchor="middle" fill="#fff">⚗</text>'};
+const POS = [[190, 150, 1.05], [470, 120, .95], [740, 170, 1], [300, 380, 1], [640, 390, 1.05]];
+function drawMap() {
+  let w = '<defs><radialGradient id="sh" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffe9b5"/><stop offset="1" stop-color="#e9c47a"/></radialGradient>' +
+    '<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd16f"/><stop offset="1" stop-color="#2f9e4a"/></linearGradient>' +
+    '<g id="palm"><path d="M0 0 q4 -30 -2 -52" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M-2 -52 q-26 -6 -36 10 q20 -16 36 -10 q-14 -24 -36 -22 q26 2 36 22 q8 -26 30 -26 q-22 6 -30 26 q26 -10 38 6 q-20 -14 -38 -6z" fill="#2c8a3c"/></g></defs>' +
+    '<rect width="900" height="520" fill="#1f78c1"/>';
+  for (let i = 0; i < 26; i++) { const x = (i * 137) % 900, y = (i * 89) % 520; w += `<path d="M${x} ${y} q8 -6 16 0 q8 6 16 0" stroke="#7fc1f5" stroke-width="3" fill="none" opacity=".45"/>`; }
+  w += '<path d="M190 150 C320 120 360 120 470 120 S640 140 740 170 M740 170 C700 300 690 330 640 390 M640 390 C520 420 420 410 300 380 M300 380 C240 300 210 250 190 150" stroke="#fff" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".7"/>';
+  DATA.forEach((s, i) => {
+    const [x, y, k] = POS[i]; let got = 0; for (let l = 0; l < 3; l++) for (let st = 0; st < 5; st++) got += stars(i, l, st);
+    w += `<g class="isl" tabindex="0" role="button" aria-label="เกาะ${esc(s.name)} ได้ ${got} ดาว" data-i="${i}" transform="translate(${x} ${y}) scale(${k})">` +
+      '<ellipse cx="0" cy="34" rx="118" ry="44" fill="#165f9c" opacity=".55"/>' +
+      '<ellipse class="ring" cx="0" cy="18" rx="112" ry="48" fill="url(#sh)" stroke="#fff" stroke-width="3"/>' +
+      '<ellipse class="land" cx="-6" cy="8" rx="78" ry="30" fill="url(#gr)"/>' +
+      '<use href="#palm" x="-62" y="12"/><use href="#palm" x="70" y="18" transform="scale(.8) translate(18 4)"/>' +
+      `<circle cx="0" cy="-18" r="34" fill="${s.color}" stroke="#fff" stroke-width="4"/><g transform="translate(0 -18)">${ICON[s.id]}</g>` +
+      `<rect x="-70" y="44" width="140" height="34" rx="17" fill="#fff"/><text x="0" y="67" font-size="19" font-weight="800" text-anchor="middle" fill="#1d2433">${esc(s.name)}</text>` +
+      `<text x="0" y="96" font-size="16" font-weight="800" text-anchor="middle" fill="#ffd54a">★ ${got}/45</text></g>`;
+  });
+  $('mapSvg').innerHTML = w;
+}
+
+function openIsland(i, l) {
+  cur.s = i; if (l !== undefined) cur.l = l; const s = DATA[i];
+  $('islName').textContent = 'เกาะ' + s.name; $('islName').style.color = s.color;
+  $('tabs').innerHTML = s.levels.map((lv, k) => { let g = 0; for (let st = 0; st < 5; st++) g += stars(i, k, st);
+    return `<button class="tab ${k === cur.l ? 'on' : ''}" data-l="${k}" style="${k === cur.l ? 'background:' + s.color : ''}">ระดับ${LV[k]}<small>★ ${g}/15</small></button>`; }).join('');
+  $('stones').innerHTML = [0, 1, 2, 3, 4].map(k => { const st = stars(i, cur.l, k), open = k === 0 || stars(i, cur.l, k - 1) > 0;
+    return `<button class="stone" data-k="${k}" ${open ? '' : 'disabled'} style="background:${s.color}" aria-label="ด่าน ${k + 1}">` +
+      `${k + 1}<span class="st">${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : ''}</span>${open ? '' : '<span class="lk">ล็อกอยู่</span>'}</button>`; }).join('');
+  show('island');
+}
+
+/* ---------- game ---------- */
+function start(k) {
+  const s = DATA[cur.s], qs = s.levels[cur.l].qs.slice(k * 10, k * 10 + 10);
+  G = {k, qs, i: 0, hearts: 3, score: 0, streak: 0, best: 0, res: [], used5050: false, t: 0, tmr: null, lock: false};
+  $('t5050').disabled = false; $('qtag').style.background = s.color; show('play'); renderQ();
+}
+function renderQ() {
+  const s = DATA[cur.s], q = G.qs[G.i]; G.lock = false;
+  $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < G.hearts ? '' : 'gone'}">♥</span>`).join('');
+  $('score').textContent = G.score.toLocaleString('th-TH');
+  $('combo').classList.toggle('hide', G.streak < 2); $('combo').textContent = `คอมโบ ×${G.streak}`;
+  $('dots').innerHTML = G.qs.map((_, i) => `<i class="${i < G.res.length ? (G.res[i] ? 'ok' : 'bad') : i === G.i ? 'now' : ''}"></i>`).join('');
+  $('qtag').textContent = q.s || s.name; $('qn').textContent = `ระดับ${LV[cur.l]} · ด่าน ${G.k + 1} · ข้อ ${G.i + 1}/10`;
+  $('passage').classList.toggle('hide', !q.p); $('passage').style.borderColor = s.color; $('passage').textContent = q.p || '';
+  $('qtext').textContent = q.t;
+  $('clock').classList.toggle('hide', !q.clock); $('clock').innerHTML = q.clock ? clockSvg(q.clock[0], q.clock[1]) : '';
+  $('opts').innerHTML = q.o.map((o, i) => `<button class="opt" data-i="${i}"><b style="background:${s.color}">${esc(s.labels[i])}</b><span>${esc(o)}</span></button>`).join('');
+  $('t5050').disabled = G.used5050 || q.o.length < 4; $('fb').classList.add('hide');
+  clearInterval(G.tmr); $('timerWrap').classList.toggle('hide', !store.timer);
+  if (store.timer) { const lim = cur.l === 2 ? 45 : 30; G.t = lim; $('timerBar').style.width = '100%';
+    G.tmr = setInterval(() => { G.t -= .25; $('timerBar').style.width = Math.max(0, G.t / lim * 100) + '%'; if (G.t <= 0) answer(-1); }, 250); }
+}
+function clockSvg(h, m) {
+  const S = 150, c = S / 2, r = c - 6; let o = `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" aria-label="หน้าปัดนาฬิกา"><circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="#1f3a5f" stroke-width="4"/>`;
+  for (let i = 1; i <= 12; i++) { const a = (i * 30 - 90) * Math.PI / 180; o += `<text x="${c + (r - 17) * Math.cos(a)}" y="${c + (r - 17) * Math.sin(a) + 6}" font-size="16" font-weight="700" text-anchor="middle" fill="#1f3a5f">${i}</text>`; }
+  for (let i = 0; i < 60; i++) { const a = (i * 6 - 90) * Math.PI / 180, l = i % 5 ? 3 : 7; o += `<line x1="${c + r * Math.cos(a)}" y1="${c + r * Math.sin(a)}" x2="${c + (r - l) * Math.cos(a)}" y2="${c + (r - l) * Math.sin(a)}" stroke="#1f3a5f"/>`; }
+  const ha = ((h % 12) * 30 + m * .5 - 90) * Math.PI / 180, ma = (m * 6 - 90) * Math.PI / 180;
+  return o + `<line x1="${c}" y1="${c}" x2="${c + r * .5 * Math.cos(ha)}" y2="${c + r * .5 * Math.sin(ha)}" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>` +
+    `<line x1="${c}" y1="${c}" x2="${c + r * .78 * Math.cos(ma)}" y2="${c + r * .78 * Math.sin(ma)}" stroke="#1f3a5f" stroke-width="4" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="5" fill="#1f3a5f"/></svg>`;
+}
+function answer(pick) {
+  if (G.lock) return; G.lock = true; clearInterval(G.tmr);
+  const q = G.qs[G.i], ok = pick === q.a, btns = [...$('opts').children];
+  btns.forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add('ok'); else if (i === pick) b.classList.add('bad'); });
+  $('t5050').disabled = true; G.res.push(ok);
+  const s = DATA[cur.s], right = `${s.labels[q.a]}. ${q.o[q.a]}`;
+  if (ok) { G.streak++; G.best = Math.max(G.best, G.streak);
+    const pts = Math.round((100 + (store.timer ? Math.max(0, G.t) * 4 : 0)) * Math.min(3, 1 + (G.streak - 1) * .5));
+    G.score += pts; sOk(); popText('+' + pts);
+  } else { G.streak = 0; G.hearts--; sBad(); }
+  const msg = ok ? ['เก่งมาก!', 'ถูกต้อง!', 'สุดยอด!', 'เยี่ยมเลย!'][G.i % 4] : (pick === -1 ? 'หมดเวลา!' : 'ยังไม่ถูกนะ');
+  const nextLbl = (G.hearts <= 0 || G.i === G.qs.length - 1) ? 'ดูผล' : 'ข้อต่อไป →';
+  $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
+  $('fb').innerHTML = `<button class="nx" id="nx">${nextLbl}</button><div>${esc(msg)}${ok ? '' : ' คำตอบที่ถูกคือ ' + esc(right)}</div>` + (q.ex ? `<div style="font-weight:400;margin-top:4px">วิธีคิด: ${esc(q.ex)}</div>` : '');
+  $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < G.hearts ? '' : 'gone'}">♥</span>`).join('');
+  $('score').textContent = G.score.toLocaleString('th-TH');
+  $('nx').focus({preventScroll: true});
+}
+function next() { if (G.hearts <= 0 || G.i === G.qs.length - 1) return finish(); G.i++; renderQ(); }
+function popText(t) { const d = document.createElement('div'); d.className = 'pop'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 800); }
+function finish() {
+  clearInterval(G.tmr); const right = G.res.filter(Boolean).length, out = G.hearts <= 0 && G.res.length < 10;
+  const st = out ? 0 : right === 10 ? 3 : right >= 8 ? 2 : right >= 6 ? 1 : 0, key = `${cur.s}-${cur.l}-${G.k}`;
+  if (st > (store.stars[key] || 0)) store.stars[key] = st;
+  const bestKey = 'best-' + key; store[bestKey] = Math.max(store[bestKey] || 0, G.score); save(); syncToggles();
+  const s = DATA[cur.s], canNext = st > 0 && G.k < 4;
+  const wrong = G.qs.map((q, i) => G.res[i] === false ? `<li><b>${esc(q.t)}</b> → ${esc(s.labels[q.a] + '. ' + q.o[q.a])}</li>` : '').join('');
+  $('result').innerHTML = `<div class="big">${'★'.repeat(st)}<span class="off">${'★'.repeat(3 - st)}</span></div>` +
+    `<h2>${st ? (st === 3 ? 'ยอดเยี่ยม! ถูกครบทุกข้อ' : 'ผ่านด่านแล้ว!') : (out ? 'หัวใจหมดแล้ว ลองใหม่นะ' : 'เกือบแล้ว! ลองอีกครั้งนะ')}</h2>` +
+    `<p>${esc(s.name)} · ระดับ${LV[cur.l]} · ด่าน ${G.k + 1}</p><p>ตอบถูก <b>${right}</b> จาก ${G.res.length} ข้อ · คะแนน <b>${G.score.toLocaleString('th-TH')}</b> · คอมโบสูงสุด ×${G.best}</p>` +
+    `<p style="font-size:15px;color:#6a5f48">คะแนนสูงสุดของด่านนี้ ${store[bestKey].toLocaleString('th-TH')}</p>` +
+    `<div class="acts">${canNext ? '<button class="act" id="rNext">ด่านต่อไป →</button>' : ''}<button class="act ${canNext ? 'alt' : ''}" id="rAgain">เล่นด่านนี้อีกครั้ง</button><button class="act alt" id="rMap">กลับไปเลือกด่าน</button></div>` +
+    (wrong ? `<div class="review"><b>ข้อที่ควรทบทวน</b><ul>${wrong}</ul></div>` : '');
+  show('result'); if (st) { sWin(); confetti(); }
+}
+
+/* ---------- events ---------- */
+$('mapSvg').addEventListener('click', e => { const g = e.target.closest('.isl'); if (g) { sTap(); openIsland(+g.dataset.i, 0); } });
+$('mapSvg').addEventListener('keydown', e => { const g = e.target.closest('.isl'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openIsland(+g.dataset.i, 0); } });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { sTap(); openIsland(cur.s, +b.dataset.l); } });
+$('stones').addEventListener('click', e => { const b = e.target.closest('.stone'); if (b && !b.disabled) { sTap(); start(+b.dataset.k); } });
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) answer(+b.dataset.i); });
+$('fb').addEventListener('click', e => { if (e.target.id === 'nx') next(); });
+$('t5050').addEventListener('click', () => { const q = G.qs[G.i]; if (G.used5050 || G.lock) return; G.used5050 = true; $('t5050').disabled = true;
+  const wrong = q.o.map((_, i) => i).filter(i => i !== q.a).sort(() => Math.random() - .5).slice(0, 2);
+  wrong.forEach(i => { const b = $('opts').children[i]; b.disabled = true; b.classList.add('dim'); }); });
+$('quit').addEventListener('click', () => { clearInterval(G.tmr); openIsland(cur.s); });
+document.querySelectorAll('[data-go=home]').forEach(b => b.addEventListener('click', () => { drawMap(); show('home'); }));
+$('result').addEventListener('click', e => { if (e.target.id === 'rNext') start(G.k + 1); if (e.target.id === 'rAgain') start(G.k); if (e.target.id === 'rMap') openIsland(cur.s); });
+$('tSound').addEventListener('click', () => { store.sound = !store.sound; save(); syncToggles(); sTap(); });
+$('tTimer').addEventListener('click', () => { store.timer = !store.timer; save(); syncToggles(); });
+document.addEventListener('keydown', e => { if ($('play').classList.contains('hide')) return;
+  const n = '1234'.indexOf(e.key); if (n >= 0 && !G.lock) { const b = $('opts').children[n]; if (b && !b.disabled) answer(n); }
+  if (e.key === 'Enter' && G.lock && document.activeElement.id !== 'nx') next(); });
+
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+syncToggles();
+$('mapSvg').innerHTML = '<rect width="900" height="520" fill="#1f78c1"/><text x="450" y="270" font-size="26" text-anchor="middle" fill="#fff">กำลังโหลดคำถาม…</text>';
+fetch('questions.json').then(r => r.json()).then(d => { DATA = d; drawMap(); })
+  .catch(() => { $('mapSvg').innerHTML = '<rect width="900" height="520" fill="#1f78c1"/><text x="450" y="270" font-size="24" text-anchor="middle" fill="#fff">โหลดคำถามไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</text>'; });
+}
+</script>
+</body>
+</html>

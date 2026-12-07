@@ -1,0 +1,18 @@
+{
+  "name": "ผจญภัยเกาะความรู้ ป.2",
+  "short_name": "เกาะความรู้",
+  "description": "เกมตอบคำถาม ป.2 ห้าวิชา 3 ระดับ 750 ข้อ เล่นออฟไลน์ได้",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f4c81",
+  "theme_color": "#0f4c81",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
